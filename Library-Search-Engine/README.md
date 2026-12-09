@@ -1,27 +1,72 @@
 # Library Search Engine
 
-## Overview
-A simple library search engine which, given a key, returns a list of documents containing this key word,
-ordered by the year of publication.
+A Java Hadoop project that builds keyword-to-book references from book records. I built it for CPSC 4330 to explore inverted indexes, composite keys, and workflows with multiple MapReduce jobs.
 
-## Concepts Practiced
-- Mapper, combiner, partitioner-sort-shuffle-reducer pipelines
-- Implemented customerized values (writablecomparable)
-- Type consistency between input and output
+## Input
+
+Each line contains a publication year, title, and text, separated by tabs:
+
+```text
+2020<TAB>Example Book<TAB>biology cells evolution
+2023<TAB>Another Book<TAB>cells genetics
+```
+
+Replace `<TAB>` with actual tab characters.
+
+The mapper lowercases the text and splits it using Java's `\W+` regular expression. Lines with missing fields or an invalid year are skipped.
+
+## How it works
+
+### Job 1: Create unique book references
+
+The mapper emits composite keys containing a keyword, negative publication year, and title.
+
+The custom key sorts records by keyword, year descending, and title. A custom partitioner keeps records for the same keyword together, while the combiner and reducer remove duplicate keyword–book references.
+
+### Job 2: Collect and rank keywords
+
+The second job groups the intermediate records by keyword and builds a list of book references.
+
+Each reducer keeps the three keywords associated with the most books and writes those lists during cleanup.
+
+Final records have this format:
+
+```text
+keyword    [year:title, year:title, ...]
+```
 
 ## Files
-- `LibrarySearchEngine.java` – Implements the full Hadoop MapReduce pipeline (mapper, combiner, partitioner/sort/shuffle, reducer) to build an inverted index from book data
-- `LibrarySearchEngine.pdf` – sketch for the search engine design, time complexity, and data structure
 
-## How It Works
-The program builds an inverted index from a collection of books using Hadoop MapReduce.
+- `LibrarySearchEngine.java` — both MapReduce jobs, custom key, and partitioner
+- `LibrarySearchEngine.pdf` — accompanying design document
 
-The mapper processes each book, tokenizes the text into keywords, and emits (keyword, book info) pairs. A combiner reduces duplicate entries locally to improve efficiency. During the shuffle and sort phase, records are grouped by keyword and ordered using a custom WritableComparable to ensure books are sorted by year in descending order.
+## Build and run
 
-The reducer aggregates all books for each keyword and outputs a list of documents containing that keyword, ordered by publication year.
+Requires a compatible JDK and Hadoop installation, with `hadoop` available on your PATH.
 
-## Key Takeaways
-- Learned how the full MapReduce pipeline works end-to-end (mapper → combiner → shuffle/sort → reducer)
-- Understood how to design an inverted index for keyword-based search
-- Gained experience using WritableComparable to control sorting and data flow
-- Saw how data representation impacts efficiency and scalability in distributed systems
+From this project directory:
+
+```sh
+mkdir -p build/classes
+javac -cp "$(hadoop classpath)" -d build/classes LibrarySearchEngine.java
+jar cf build/library-search-engine.jar -C build/classes .
+hadoop jar build/library-search-engine.jar edu.seattleu.LibrarySearchEngine /path/to/input /path/to/intermediate /path/to/output
+```
+
+The paths use Hadoop's configured filesystem. The intermediate and final output directories must not already exist.
+
+These build commands have not been verified in a fresh Hadoop environment.
+
+## Current limitations
+
+- Keyword selection happens independently in each reducer. With multiple reducers, the output can contain more than three keywords overall.
+- The second job shuffles the data again without explicitly sorting its values, so final book lists are not guaranteed to remain in publication-year order.
+- Ties in reference counts have no explicit tie-breaking rule.
+- The program generates index output files. An interactive keyword-query interface is a possible extension.
+- Books are identified by year and title, so distinct books sharing both are treated as the same reference for a keyword.
+
+## What I practiced
+
+Implementing `WritableComparable`, controlling partitioning, deduplicating composite keys, and passing intermediate results between MapReduce jobs.
+
+Next improvements would include explicitly sorting the final book lists and making keyword selection configurable.
