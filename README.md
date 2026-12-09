@@ -1,38 +1,23 @@
-# CPSC 4330 - Big Data Analytics
+# Big Data Analytics
 
-## Overview
-This repository contains selected coursework, projects, and reference material from CPSC 4330: Big Data Analytics. The course focused on distributed data processing, Hadoop, Spark, MapReduce, and large-scale data analysis.
+Selected projects from CPSC 4330 at Seattle University. I used Java and Hadoop to explore how text-processing tasks can be broken into MapReduce jobs.
 
-## Topics Covered
-- MapReduce
-- Hadoop
-- Spark
-- Inverted indexes
-- K-means clustering
-- PageRank
-- Partitioner and WritableComparable
-- Data analysis workflows
+## Projects
 
-## Featured Projects
-- [Library Search Engine](./Library-Search-Engine/)
-- [K-Means](./K-Means/)
-- [Page Rank](./Page-Rank/)
+### [Library Search Engine](Library-Search-Engine/)
 
-## Repository Structure
-- `Library-Search-Engine/` – MapReduce search/indexing project
-- `Average-Word-Length/` – distributed text-processing project
-- `Partitioner-WritableComparable-HadoopStreaming-InvertedIndex/` – advanced Hadoop concepts and indexing
-- `K-Means/` – clustering implementation
-- `Spark-Context/` – Spark-based exercises and workflows
-- `Page-Rank/` – ranking algorithm implementation
-- `Data-Analysis/` – analysis notebooks, summaries, or applied data work
+Builds an inverted index from book records using two MapReduce jobs. The first removes duplicate keyword–book references. The second collects the references for each keyword and outputs the three keywords associated with the most books in each reducer.
 
-## Skills Demonstrated
-- designing distributed workflows
-- implementing MapReduce jobs
-- working with Hadoop and Spark
-- building indexing and ranking pipelines
-- translating algorithms into scalable systems
+This project helped me work through composite keys, custom sorting, partitioning, and passing data between jobs.
 
-## Notes
-This repository contains selected work chosen to reflect both technical implementation and conceptual understanding.
+### [Average Word Length](Average-Word-Length/)
+
+Groups words by their first letter or digit and calculates the average word length for each group. Includes the Java mapper, reducer, job driver, and sample output.
+
+## Running the projects
+
+Each project has its own README explaining the input format, implementation, and current limitations.
+
+Running the programs requires a Java environment compatible with your Hadoop installation and a configured Hadoop runtime.
+
+These projects were developed as coursework. The build commands are provided as a starting point and may need adjustments for your environment.
